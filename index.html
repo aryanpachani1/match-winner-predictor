@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cricket Match Winner Predictor</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: #fff;
+}
+
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  background: #111;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(0,255,204,0.3);
+}
+
+h1 {
+  text-align: center;
+  color: #00ffcc;
+  margin-bottom: 20px;
+}
+
+.row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.box {
+  flex: 1;
+  min-width: 250px;
+}
+
+label {
+  font-size: 14px;
+  color: #ccc;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+}
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  font-size: 18px;
+  background: #00ffcc;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00e6b8;
+}
+
+.result {
+  margin-top: 25px;
+  padding: 20px;
+  background: #0b2b2f;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 20px;
+}
+
+.percent {
+  font-size: 28px;
+  color: #00ffcc;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🏏 Match Winner Predictor</h1>
+
+<div class="row">
+  <div class="box">
+    <label>Team A Name</label>
+    <input id="teamA" placeholder="Melbourne Stars">
+  </div>
+
+  <div class="box">
+    <label>Team B Name</label>
+    <input id="teamB" placeholder="Sydney Thunder">
+  </div>
+</div>
+
+<h3>📊 Stats Input</h3>
+
+<div class="row">
+  <div class="box">
+    <label>Team A – Last 5 Wins</label>
+    <input type="number" id="a_form" max="5">
+  </div>
+
+  <div class="box">
+    <label>Team B – Last 5 Wins</label>
+    <input type="number" id="b_form" max="5">
+  </div>
+</div>
+
+<div class="row">
+  <div class="box">
+    <label>Team A – Head to Head Wins</label>
+    <input type="number" id="a_h2h">
+  </div>
+
+  <div class="box">
+    <label>Team B – Head to Head Wins</label>
+    <input type="number" id="b_h2h">
+  </div>
+</div>
+
+<div class="row">
+  <div class="box">
+    <label>Team A – Venue Win %</label>
+    <input type="number" id="a_venue" max="100">
+  </div>
+
+  <div class="box">
+    <label>Team B – Venue Win %</label>
+    <input type="number" id="b_venue" max="100">
+  </div>
+</div>
+
+<button onclick="predict()">🔮 Predict Winner</button>
+
+<div id="output" class="result"></div>
+</div>
+
+<script>
+function predict() {
+
+  let teamA = document.getElementById("teamA").value || "Team A";
+  let teamB = document.getElementById("teamB").value || "Team B";
+
+  let aForm = +document.getElementById("a_form").value;
+  let bForm = +document.getElementById("b_form").value;
+
+  let aH2H = +document.getElementById("a_h2h").value;
+  let bH2H = +document.getElementById("b_h2h").value;
+
+  let aVenue = +document.getElementById("a_venue").value;
+  let bVenue = +document.getElementById("b_venue").value;
+
+  let h2hTotal = aH2H + bH2H || 1;
+
+  // Weighted Model
+  let aScore =
+    (aForm / 5) * 30 +
+    (aH2H / h2hTotal) * 25 +
+    (aVenue / 100) * 25 +
+    20;
+
+  let bScore =
+    (bForm / 5) * 30 +
+    (bH2H / h2hTotal) * 25 +
+    (bVenue / 100) * 25 +
+    20;
+
+  let total = aScore + bScore;
+
+  let aPercent = ((aScore / total) * 100).toFixed(1);
+  let bPercent = ((bScore / total) * 100).toFixed(1);
+
+  let winner = aPercent > bPercent ? teamA : teamB;
+
+  document.getElementById("output").innerHTML = `
+    <div class="percent">${teamA}: ${aPercent}%</div>
+    <div class="percent">${teamB}: ${bPercent}%</div>
+    <hr>
+    🏆 Predicted Winner: <b>${winner}</b>
+  `;
+}
+</script>
+
+</body>
+</html>
